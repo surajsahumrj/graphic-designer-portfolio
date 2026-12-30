@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type ImageLoaderProps } from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -21,6 +21,22 @@ type Portfolio = {
   experiments: Experiment[];
 };
 import { initialPrints } from "./data";
+// Sanity can resize directly at its CDN. Keep the default Next loader for
+// bundled images, and keep the original full-size file in the zoom viewer.
+function sanityLoader({ src, width, quality }: ImageLoaderProps) {
+  const url = new URL(src);
+  url.searchParams.set("w", String(width));
+  url.searchParams.set("fit", "max");
+  url.searchParams.set("auto", "format");
+  url.searchParams.set("q", String(quality || 84));
+  return url.href;
+}
+function loaderFor(src: string) {
+  return src.startsWith("https://cdn.sanity.io/images/")
+    ? sanityLoader
+    : undefined;
+}
+
 function Hero({ settings: s }: { settings: SiteSettings }) {
   const prints = s.prints?.length
     ? s.prints.map((p) => [p.src, p.alt || "Portfolio artwork"])
@@ -68,6 +84,7 @@ function Hero({ settings: s }: { settings: SiteSettings }) {
                   fill
                   preload={i === 0}
                   sizes="(max-width: 700px) 58vw, 28vw"
+                  loader={loaderFor(image)}
                   src={image}
                   alt={depth === 0 ? label : ""}
                 />
@@ -147,6 +164,7 @@ function Work({ projects }: { projects: Project[] }) {
               style={{ backgroundColor: p.surface }}
             >
               <Image
+                loader={loaderFor(p.thumbnail)}
                 src={p.thumbnail}
                 alt={p.thumbnailAlt}
                 fill
@@ -207,6 +225,7 @@ function Playground({ experiments }: { experiments: Experiment[] }) {
               >
                 <span>
                   <Image
+                    loader={loaderFor(e.image)}
                     src={e.image}
                     alt={e.alt}
                     sizes="(max-width:700px) 44vw, 28vw"
