@@ -12,13 +12,13 @@ The portfolio presents **11 project stories**, **15 studies** and **four certifi
 
 Open [Sanity Studio](https://shaliniverma.netlify.app/studio) and sign in as a member of [the Sanity project](https://www.sanity.io/organizations/ooyyv4k27/project/0yx4dlne).
 
-1. **First setup** — The site works immediately from the bundled files. To manage the collection in an empty Studio, open **Import portfolio** and choose **Import and publish** once. This publishes the project images, studies, contact information, résumé and certificates to the selected dataset. The tool stops if portfolio documents or drafts already exist.
+1. **Structure** — Open Projects, Playground or Site settings. The production collection is already published in Sanity. No import is needed.
 2. **Projects** — In Structure, add a Project with a unique slug, cover image, description and sections. Choose Published or Ongoing, then publish the document. Use Featured and Display order for the front page.
 3. **Playground** — Add an experiment with its artwork, category and image description. Switch on Published and publish the document.
-4. **Site settings** — Edit the introduction, the three to five shuffle images, education, skills, links, résumé and certificates. Keep one settings document. The most recently updated one is used.
+4. **Site settings** — Open Profile to edit the introduction and shuffle images, Contact for links, and Background for credentials. The résumé, certificates, education, email and phone use their bundled values until you supply replacements. An exhibitions list replaces the complete set.
 5. Changes refresh on the next request after the 60-second cache window. A second visit may be needed while the site regenerates.
 
-Before import, published projects with a matching slug override the local entry and new projects join the gallery. After import, both “Show only Studio” options are enabled so that removing a published item also removes it from the gallery. If Sanity becomes unreachable, the original local edition remains available.
+Both collection switches use Studio content. Unpublishing an entry removes it from the corresponding public gallery. If Sanity becomes unreachable, the bundled edition remains available. The optional importer is hidden by default and stops when portfolio documents or drafts exist.
 
 ## Run locally
 
@@ -27,10 +27,10 @@ Use Node.js 22.21 or newer and npm.
 ```sh
 npm ci
 cp .env.example .env.local
-npm run dev
+npm run dev -- -p 3333
 ```
 
-Open [the site](http://localhost:3000) or [Studio](http://localhost:3000/studio). The existing Studio is embedded in Next.js. Its configuration is shared by the website and the Sanity CLI.
+Open [the site](http://localhost:3333) or [Studio](http://localhost:3333/studio). The existing Studio is embedded in Next.js. Its configuration is shared by the website and the Sanity CLI.
 
 | Setting | Default |
 | --- | --- |
