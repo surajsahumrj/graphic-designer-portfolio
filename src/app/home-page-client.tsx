@@ -42,13 +42,14 @@ function Hero({ settings: s }: { settings: SiteSettings }) {
     ? s.prints.map((p) => [p.src, p.alt || "Portfolio artwork"])
     : initialPrints.map(([key, alt]) => ["/art/" + key + ".webp", alt]);
   const [top, turn] = useState(0);
+  const visualTitle = /^Visual Communication Designer$/i.test(s.designation.trim());
   const [first, ...rest] = s.designation.split(" & ");
   return (
     <section className="hero wrap" aria-label="Introduction">
       <div className="intro">
         <h1>
-          {first}
-          {rest.length > 0 && (
+          {visualTitle ? <>Visual Communication<br /><em>Designer</em></> : first}
+          {!visualTitle && rest.length > 0 && (
             <>
               <br />
               <em>&amp; {rest.join(" & ")}.</em>
