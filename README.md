@@ -16,10 +16,11 @@ Open [http://localhost:3000](http://localhost:3000). Without Sanity credentials 
 
 1. Create a Sanity project and a dataset (the default dataset name is `production`).
 2. Set `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` in `.env.local`.
-3. Run the site and open `/studio`; editors sign in with their Sanity account.
-4. Create `Site settings` and `Project` documents. Set project status to **Published** or **Ongoing** to make it public; **Draft** projects stay out of public queries.
-5. Upload original thumbnails, hero artwork and case-study images in Studio. Add image descriptions, set display order, and mark the featured project.
-6. Publish only approved Playground items. Add a résumé PDF to Site settings when available.
+3. Add `http://localhost:3000` and `https://shaliniverma.netlify.app` as allowed CORS origins in the Sanity project settings.
+4. Run the site and open `/studio`; editors sign in with their Sanity account.
+5. Create `Site settings` and `Project` documents. Set project status to **Published** or **Ongoing** to make it public; **Draft** projects stay out of public queries.
+6. Upload original thumbnails, hero artwork and case-study images in Studio. Add image descriptions, set display order, and mark the featured project.
+7. Publish only approved Playground items. Add a résumé PDF to Site settings when available.
 
 Studio uses Sanity's hosted authentication. No admin token is bundled into client code. Public image and content reads use the public dataset; keep any private credentials out of `NEXT_PUBLIC_*` variables.
 
