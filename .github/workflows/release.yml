@@ -1,0 +1,36 @@
+name: Publish portfolio release
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
+      - CHANGELOG.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: portfolio-release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish the version in package.json once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(gh api "repos/$GH_REPO/contents/package.json?ref=$GITHUB_SHA" --jq '.content' | base64 -d | jq -r '.version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version has already been published."
+            exit 0
+          fi
+          gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$GITHUB_SHA" --jq '.content' | base64 -d > notes.md
+          grep -Fq "v$version" notes.md
+          gh release create "v$version" --target "$GITHUB_SHA" --title "Shalini Verma · Portfolio v$version" --notes-file notes.md
