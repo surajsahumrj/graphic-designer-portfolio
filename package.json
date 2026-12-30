@@ -1,5 +1,5 @@
 {
-  "name": "shalus-portfolio-temp",
+  "name": "portfolio",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,9 +9,17 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@sanity/image-url": "^2.2.0",
+    "@sanity/vision": "^7.1.0",
+    "framer-motion": "^15.0.4",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.32",
+    "lucide-react": "^1.97.0",
     "next": "16.5.3",
+    "next-sanity": "^13.6.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sanity": "^7.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
