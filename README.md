@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shalini Verma — Portfolio
 
-## Getting Started
+An editorial portfolio for graphic and visual communication design. The interface uses a restrained white-and-charcoal palette, Geist and Instrument Serif, and motion that respects reduced-motion preferences.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
+Copy-Item .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Without Sanity credentials the site uses its included project descriptions and marks artwork slots as awaiting original uploads; it does not fabricate portfolio imagery.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Sanity Studio
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a Sanity project and a dataset (the default dataset name is `production`).
+2. Set `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET` in `.env.local`.
+3. Run the site and open `/studio`; editors sign in with their Sanity account.
+4. Create `Site settings` and `Project` documents. Set project status to **Published** or **Ongoing** to make it public; **Draft** projects stay out of public queries.
+5. Upload original thumbnails, hero artwork and case-study images in Studio. Add image descriptions, set display order, and mark the featured project.
+6. Publish only approved Playground items. Add a résumé PDF to Site settings when available.
 
-## Learn More
+Studio uses Sanity's hosted authentication. No admin token is bundled into client code. Public image and content reads use the public dataset; keep any private credentials out of `NEXT_PUBLIC_*` variables.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy to the existing Netlify site
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The current public site is [shaliniverma.netlify.app](https://shaliniverma.netlify.app). Configure the same Sanity variables and `NEXT_PUBLIC_SITE_URL` in the Netlify site's environment settings before deploying. Keep the existing Next.js-aware Netlify build/deploy integration; use `npm run build` to validate a production build locally.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project content and artwork
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The local project entries in `src/app/data.ts` keep the known project descriptions available before CMS setup. Once published Sanity projects exist, those documents drive the home gallery and project pages. Artwork is never replaced with stock or generated project visuals; each empty art slot is intended to be replaced by an upload from Studio.

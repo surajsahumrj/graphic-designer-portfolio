@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
-import { projects } from "./data";
+import { getPortfolioContent } from "../sanity/client";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { projects } = await getPortfolioContent();
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shaliniverma.netlify.app";
   return [
-    { url: "https://shaliniverma.design", lastModified: new Date() },
-    ...projects.map((project) => ({ url: `https://shaliniverma.design/work/${project.slug}`, lastModified: new Date() })),
+    { url: baseUrl, lastModified: new Date() },
+    ...projects.map((project) => ({ url: `${baseUrl}/work/${project.slug}`, lastModified: new Date() })),
   ];
 }
