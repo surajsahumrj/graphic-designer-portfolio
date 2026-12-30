@@ -1,6 +1,6 @@
 {
-  "name": "portfolio",
-  "version": "0.1.0",
+  "name": "shalini-verma-portfolio",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,6 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "@fontsource/instrument-serif": "^6.0.1",
+    "@sanity/color-input": "^7.0.3",
     "@sanity/image-url": "^2.2.0",
     "@sanity/vision": "^7.1.0",
     "framer-motion": "^15.0.4",
@@ -26,7 +29,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

@@ -1,5 +1,8 @@
 "use client";
 
+import { ImportPortfolio } from "./src/sanity/import-portfolio";
+import { colorInput } from "@sanity/color-input";
+import { projectId, dataset } from "./src/sanity/config";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
@@ -10,9 +13,12 @@ import { experimentSchema } from "./src/sanity/schemaTypes/experiment";
 export default defineConfig({
   name: "shalini-verma",
   title: "Shalini Verma Studio",
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "replace-with-sanity-project-id",
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
+  projectId,
+  dataset,
   basePath: "/studio",
-  plugins: [structureTool(), visionTool()],
+  plugins: [structureTool(), colorInput(), visionTool()],
+  tools: [
+    { name: "import", title: "Import portfolio", component: ImportPortfolio },
+  ],
   schema: { types: [projectSchema, siteSettingsSchema, experimentSchema] },
 });

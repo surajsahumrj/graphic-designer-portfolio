@@ -2,261 +2,366 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowDownRight, ArrowUpRight, Copy, Menu, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import type { Experiment, Project, SiteSettings } from "./data";
+import { useState } from "react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ChevronDown,
+  LayoutGrid,
+  List,
+  Layers2,
+} from "lucide-react";
+import type { Project, Experiment, SiteSettings } from "./data";
+import { Header, Footer } from "./chrome";
+import { Gallery, Certificate, Expand } from "./gallery";
 
-gsap.registerPlugin(ScrollTrigger);
-
-type Props = {
+type Portfolio = {
   projects: Project[];
   settings: SiteSettings;
   experiments: Experiment[];
 };
-
-function Artwork({ image, alt }: { image?: string; alt: string }) {
-  if (image) {
-    return <Image src={image} alt={alt} fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />;
-  }
+import { initialPrints } from "./data";
+function Hero({ settings: s }: { settings: SiteSettings }) {
+  const prints = s.prints?.length
+    ? s.prints.map((p) => [p.src, p.alt || "Portfolio artwork"])
+    : initialPrints.map(([key, alt]) => ["/art/" + key + ".webp", alt]);
+  const [top, turn] = useState(0);
+  const [first, ...rest] = s.designation.split(" & ");
   return (
-    <div className="artwork-empty" aria-label={`${alt}: original artwork not uploaded yet`}>
-      <span>Original artwork</span>
-      <small>To be added in Studio</small>
-    </div>
+    <section className="hero wrap" aria-label="Introduction">
+      <div className="intro">
+        <h1>
+          {first}
+          {rest.length > 0 && (
+            <>
+              <br />
+              <em>&amp; {rest.join(" & ")}.</em>
+            </>
+          )}
+        </h1>
+        <p>{s.introduction}</p>
+        <div className="intro-links">
+          <a href="#work" className="pill">
+            View work <ArrowDown size={18} />
+          </a>
+          <a
+            className="underline"
+            href={s.resumeUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Résumé <ArrowUpRight size={17} />
+          </a>
+        </div>
+      </div>
+      <div className="stack-space">
+        <button
+          className="stack"
+          onClick={() => turn((top + 1) % prints.length)}
+          aria-label="Shuffle artwork"
+        >
+          {prints.map(([image, label], i) => {
+            const depth = (i - top + prints.length) % prints.length;
+            return (
+              <span className={"print depth-" + depth} key={image}>
+                <Image
+                  fill
+                  preload={i === 0}
+                  sizes="(max-width: 700px) 58vw, 28vw"
+                  src={image}
+                  alt={depth === 0 ? label : ""}
+                />
+              </span>
+            );
+          })}
+          <span className="shuffle">
+            <Layers2 size={17} />
+            Shuffle
+          </span>
+        </button>
+        <span className="sr" aria-live="polite">
+          {prints[top][1]}
+        </span>
+      </div>
+    </section>
   );
 }
 
-export default function HomePageClient({ projects, settings, experiments }: Props) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [view, setView] = useState<"gallery" | "index">("gallery");
-  const [filter, setFilter] = useState("All");
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
-  const categories = useMemo(() => ["All", ...new Set(projects.map((project) => project.category))], [projects]);
-  const filteredProjects = useMemo(
-    () => filter === "All" ? projects : projects.filter((project) => project.category === filter),
-    [filter, projects],
-  );
-  const featuredProject = projects.find((project) => project.featured) ?? projects[0];
-
-  useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) return;
-
-    const lenis = new Lenis({ duration: 0.9, smoothWheel: true });
-    const onScroll = () => ScrollTrigger.update();
-    const ticker = (time: number) => lenis.raf(time * 1000);
-    lenis.on("scroll", onScroll);
-    gsap.ticker.add(ticker);
-    gsap.ticker.lagSmoothing(0);
-
-    const revealContext = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
-        gsap.fromTo(element, { y: 20, opacity: 0 }, {
-          y: 0,
-          opacity: 1,
-          duration: 0.65,
-          ease: "power2.out",
-          scrollTrigger: { trigger: element, start: "top 88%", once: true },
-        });
-      });
-    });
-
-    return () => {
-      revealContext.revert();
-      lenis.destroy();
-      gsap.ticker.remove(ticker);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cards = gsap.utils.toArray<HTMLElement>(".project-card");
-    if (cards.length) {
-      gsap.fromTo(cards, { y: 14, opacity: 0.65 }, {
-        y: 0, opacity: 1, duration: 0.4, stagger: 0.055, ease: "power2.out",
-      });
-    }
-  }, [filteredProjects, view]);
-
-  const copyEmail = async () => {
-    if (!settings.email) return;
-    try {
-      await navigator.clipboard.writeText(settings.email ?? "");
-      setCopyState("copied");
-    } catch {
-      setCopyState("failed");
-    }
-    window.setTimeout(() => setCopyState("idle"), 2200);
-  };
-
+function Work({ projects }: { projects: Project[] }) {
+  const [group, filter] = useState("All");
+  const [full, expand] = useState(false);
+  const [list, toggle] = useState(false);
+  const categories = ["All", ...new Set(projects.map((p) => p.category))];
+  const items =
+    group === "All" ? projects : projects.filter((p) => p.category === group);
+  const selected = items.filter((p) => p.featured);
+  const front = selected.length >= 3 ? selected.slice(0, 6) : items.slice(0, 6);
+  const display = group === "All" && !full && !list ? front : items;
   return (
-    <main>
-      <nav className="site-nav" aria-label="Primary navigation">
-        <Link className="identity" href="/" aria-label="Shalini Verma home">
-          <span className="monogram">SV</span>
-          <span className="identity-name">{settings.name ?? "Shalini Verma"}<small>{settings.designation ?? "Visual communication design"}</small></span>
-        </Link>
-        <div className={`nav-links ${menuOpen ? "is-open" : ""}`}>
-          <a href="#work" onClick={() => setMenuOpen(false)}>Work</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
-          <a href="#playground" onClick={() => setMenuOpen(false)}>Playground</a>
-          <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
-          {settings.resumeUrl && <a className="resume-link" href={settings.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight size={13} /></a>}
+    <section id="work" className="wrap section">
+      <div className="section-head">
+        <h2>
+          Selected <em>work</em>
+        </h2>
+        <div className="switcher">
+          <button
+            aria-pressed={!list}
+            aria-label="Grid view"
+            onClick={() => toggle(false)}
+          >
+            <LayoutGrid size={19} />
+          </button>
+          <button
+            aria-pressed={list}
+            aria-label="List view"
+            onClick={() => toggle(true)}
+          >
+            <List size={21} />
+          </button>
         </div>
-        <button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"}>
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </nav>
-
-      <header className="hero" id="top">
-        <div className="hero-intro" data-reveal>
-          <p className="eyebrow">{settings.designation ?? "Graphic & Visual Communication Designer"} <span>·</span> {settings.location ?? "Varanasi, India"}</p>
-          <h1>{settings.name ?? "Shalini Verma"}</h1>
-          <p className="hero-statement">{settings.introduction}</p>
-          <a className="quiet-link" href="#work">Selected work <ArrowDownRight size={16} /></a>
-        </div>
-        {featuredProject ? (
-          <Link className="hero-feature" href={`/work/${featuredProject.slug}`} aria-label={`View featured project ${featuredProject.title}`} data-reveal>
+      </div>
+      <div className="filters" role="group" aria-label="Filter projects">
+        {categories.map((c) => (
+          <button
+            key={c}
+            aria-pressed={group === c}
+            onClick={() => {
+              filter(c);
+              expand(c === "All");
+            }}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+      <div key={group} className={list ? "work-list" : "work-grid"}>
+        {display.map((p) => (
+          <Link
+            href={"/work/" + p.slug}
+            key={p.slug}
+            prefetch={false}
+            className="work-link"
+          >
             <div
-              className={`hero-art${featuredProject.heroImage || featuredProject.thumbnail ? " has-artwork" : ""}`}
-              onPointerMove={(event) => {
-                if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-                const bounds = event.currentTarget.getBoundingClientRect();
-                event.currentTarget.style.setProperty("--shift-x", `${((event.clientX - bounds.left) / bounds.width - 0.5) * 8}px`);
-                event.currentTarget.style.setProperty("--shift-y", `${((event.clientY - bounds.top) / bounds.height - 0.5) * 8}px`);
-              }}
-              onPointerLeave={(event) => {
-                event.currentTarget.style.setProperty("--shift-x", "0px");
-                event.currentTarget.style.setProperty("--shift-y", "0px");
-              }}
+              className={"cover " + p.slug}
+              style={{ backgroundColor: p.surface }}
             >
-              <Artwork image={featuredProject.heroImage ?? featuredProject.thumbnail} alt={featuredProject.heroAlt ?? featuredProject.thumbnailAlt ?? featuredProject.title} />
+              <Image
+                src={p.thumbnail}
+                alt={p.thumbnailAlt}
+                fill
+                sizes={
+                  list
+                    ? "110px"
+                    : "(max-width: 700px) 92vw, (max-width: 1440px) 44vw, 635px"
+                }
+              />
             </div>
-            <div className="hero-feature-caption">
-              <span>Featured project</span>
-              <span>{featuredProject.title} <ArrowUpRight size={15} /></span>
+            <div className="card-line">
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.discipline}</p>
+              </div>
+              <ArrowUpRight aria-hidden />
             </div>
           </Link>
-        ) : (
-          <div className="hero-art hero-art-empty"><span>Selected work</span></div>
-        )}
-      </header>
-
-      <section className="work-section" id="work">
-        <div className="section-top" data-reveal>
-          <div><p className="eyebrow">Selected work</p><h2>Projects &amp; practice</h2></div>
-          <div className="gallery-tools">
-            <div className="filters" aria-label="Filter projects">
-              {categories.map((category) => (
-                <button key={category} className={filter === category ? "selected" : ""} onClick={() => setFilter(category)}>{category}</button>
-              ))}
-            </div>
-            <div className="view-switch" aria-label="Project display mode">
-              <button className={view === "gallery" ? "selected" : ""} onClick={() => setView("gallery")}>Gallery</button>
-              <button className={view === "index" ? "selected" : ""} onClick={() => setView("index")}>Index</button>
-            </div>
-          </div>
+        ))}
+      </div>
+      {!list && group === "All" && items.length > front.length && (
+        <div className="more">
+          <button
+            className="outline"
+            onClick={() => {
+              if (full) document.getElementById("work")?.scrollIntoView();
+              expand(!full);
+            }}
+          >
+            {full
+              ? "Show selected work"
+              : "View all " + projects.length + " projects"}
+            <ChevronDown className={full ? "up" : ""} size={18} />
+          </button>
         </div>
+      )}
+    </section>
+  );
+}
 
-        {view === "gallery" ? (
-          <div className="project-grid">
-            {filteredProjects.map((project) => (
-              <Link
-                className={`project-card${project.featured ? " project-card-featured" : ""}`}
-                href={`/work/${project.slug}`}
-                key={project.slug}
-                data-reveal
+function Playground({ experiments }: { experiments: Experiment[] }) {
+  const [all, expand] = useState(false);
+  return (
+    <section className="wrap section" id="playground">
+      <div className="section-head">
+        <h2>Playground</h2>
+        <p>Lettering, prints and photographic studies.</p>
+      </div>
+      <Gallery frames={experiments.map((e) => ({ ...e, note: e.category }))}>
+        {(open) => (
+          <div className="studies">
+            {experiments.slice(0, all ? undefined : 6).map((e, i) => (
+              <button
+                className="study"
+                onClick={() => open(i)}
+                key={e.image + i}
+                aria-label={"Enlarge " + e.title}
               >
-                <div className="project-image">
-                  <Artwork image={project.thumbnail ?? project.heroImage} alt={project.thumbnailAlt ?? project.heroAlt ?? project.title} />
-                  {project.status === "Ongoing" && <span className="project-status">Ongoing</span>}
-                </div>
-                <div className="project-caption">
-                  <h3>{project.title}</h3>
-                  <span>{project.discipline || project.category}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <div className="project-list">
-            {filteredProjects.map((project) => (
-              <Link className="project-row" href={`/work/${project.slug}`} key={project.slug}>
-                <span>{project.year}</span><strong>{project.title}</strong><span>{project.discipline || project.category}</span><ArrowUpRight size={16} />
-              </Link>
+                <span>
+                  <Image
+                    src={e.image}
+                    alt={e.alt}
+                    sizes="(max-width:700px) 44vw, 28vw"
+                    fill
+                  />
+                  <Expand />
+                </span>
+                <strong>{e.title}</strong>
+                <span>{e.category}</span>
+              </button>
             ))}
           </div>
         )}
-      </section>
-
-      <section className="about-section" id="about">
-        <div className="section-label"><p className="eyebrow">About</p><span>Applied Art · BHU</span></div>
-        <div className="about-content">
-          <h2>Ideas made visible, with curiosity and care.</h2>
-          <p>{settings.about}</p>
-          <div className="about-details">
-            {settings.education?.length ? (
-              <div>
-                <h3>Education</h3>
-                {settings.education.map((item) => <p key={`${item.degree}-${item.period}`}><strong>{item.degree}</strong><br />{item.period}{item.detail && <><br />{item.detail}</>}{item.institution && <><br />{item.institution}</>}</p>)}
-              </div>
-            ) : null}
-            {settings.skills?.length || settings.software?.length ? (
-              <div>
-                {settings.skills?.length ? <><h3>Practice</h3><p>{settings.skills.join(" · ")}</p></> : null}
-                {settings.software?.length ? <><h3>Tools</h3><p>{settings.software.join(" · ")}</p></> : null}
-              </div>
-            ) : null}
-            {settings.exhibitions?.length ? (
-              <div><h3>Exhibitions &amp; workshops</h3>{settings.exhibitions.map((item) => <p key={item.name}><strong>{item.name}</strong>{item.detail && <><br />{item.detail}</>}</p>)}</div>
-            ) : null}
-          </div>
-          {settings.resumeUrl && <a className="quiet-link" href={settings.resumeUrl} target="_blank" rel="noreferrer">Download résumé <ArrowUpRight size={15} /></a>}
+      </Gallery>
+      {experiments.length > 6 && (
+        <div className="more">
+          <button
+            className="outline"
+            onClick={() => {
+              if (all) document.getElementById("playground")?.scrollIntoView();
+              expand(!all);
+            }}
+          >
+            {all
+              ? "Show fewer studies"
+              : "View all " + experiments.length + " studies"}
+            <ChevronDown size={18} className={all ? "up" : ""} />
+          </button>
         </div>
-      </section>
+      )}
+    </section>
+  );
+}
 
-      <section className="playground-section" id="playground">
-        <div className="section-top">
-          <div><p className="eyebrow">Playground</p><h2>Studies &amp; experiments</h2></div>
-          <p className="playground-intro">A less formal space for visual studies and things in progress.</p>
-        </div>
-        {experiments.length ? (
-          <div className="experiment-grid">
-            {experiments.map((experiment) => (
-              <figure className="experiment-card" key={experiment.title}>
-                <div className="experiment-image"><Artwork image={experiment.image} alt={experiment.alt || experiment.title} /></div>
-                <figcaption><strong>{experiment.title}</strong>{experiment.category && <span>{experiment.category}</span>}</figcaption>
-              </figure>
-            ))}
-          </div>
-        ) : (
-          <p className="playground-empty">New studies will be shared here.</p>
-        )}
-      </section>
-
-      <footer className="contact-section" id="contact">
-        <div className="contact-heading">
-          <p className="eyebrow">Contact</p>
-          <h2>Have a project<br />in mind?</h2>
-          {settings.email && <a className="quiet-link" href={`mailto:${settings.email}`}>Let’s talk <ArrowUpRight size={16} /></a>}
-        </div>
-        <div className="contact-details">
-          {settings.email && (
-            <div className="contact-email">
-              <a href={`mailto:${settings.email}`}>{settings.email}</a>
-              <button onClick={copyEmail} aria-label="Copy email address"><Copy size={16} /></button>
-              <span role="status">{copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy unavailable — use the email link" : ""}</span>
+function About({ settings: s }: { settings: SiteSettings }) {
+  return (
+    <section id="about" className="wrap section about">
+      <div>
+        <h2>
+          About <em>me</em>
+        </h2>
+        <p className="about-copy">{s.about}</p>
+        <a
+          href={s.resumeUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="outline"
+        >
+          Open résumé <ArrowUpRight size={18} />
+        </a>
+      </div>
+      <div className="bio">
+        <h3>Education</h3>
+        {s.education.map((e) => (
+          <div className="degree" key={e.degree}>
+            <div>
+              <strong>{e.degree}</strong>
+              <span>{e.period}</span>
             </div>
-          )}
-          {settings.phone && <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`}>{settings.phone}</a>}
-          {settings.behanceUrl && <a href={settings.behanceUrl} target="_blank" rel="noreferrer">Behance <ArrowUpRight size={14} /></a>}
-          {settings.resumeUrl && <a href={settings.resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight size={14} /></a>}
-        </div>
-        <div className="footer-bottom"><span>{settings.name ?? "Shalini Verma"} · {settings.location ?? "Varanasi, India"}</span><a href="#top">Back to top ↑</a><span>© Shalini Verma</span></div>
-      </footer>
-    </main>
+            <p>{e.institution}</p>
+            {e.detail && <p>{e.detail}</p>}
+          </div>
+        ))}
+        <details>
+          <summary>
+            Design skills <ChevronDown />
+          </summary>
+          <p>{s.skills.join(" · ")}</p>
+        </details>
+        <details>
+          <summary>
+            Software &amp; languages <ChevronDown />
+          </summary>
+          <p>{s.software.join(", ")}</p>
+          <p>{s.languages.join(" & ")}</p>
+        </details>
+      </div>
+    </section>
+  );
+}
+
+function Recognition({ settings: s }: { settings: SiteSettings }) {
+  const frames = s.exhibitions.flatMap((e) =>
+    e.certificate
+      ? [
+          {
+            image: e.certificate,
+            title: e.name,
+            alt: e.name + " certificate",
+            certificate: true,
+            note: e.date,
+          },
+        ]
+      : [],
+  );
+  return (
+    <section id="recognition" className="wrap section">
+      <div className="section-head">
+        <h2>Achievements</h2>
+        <p>Exhibitions, competitions and workshops.</p>
+      </div>
+      <Gallery frames={frames}>
+        {(open) => (
+          <div className="recognition-grid">
+            {s.exhibitions.map((e) => {
+              const info = (
+                <>
+                  <span className="date">{e.date}</span>
+                  <strong>{e.name}</strong>
+                  <span>{e.detail}</span>
+                </>
+              );
+              return e.certificate ? (
+                <button
+                  key={e.name}
+                  onClick={() =>
+                    open(frames.findIndex((f) => f.image === e.certificate))
+                  }
+                >
+                  <span className="mount">
+                    <Certificate
+                      src={e.certificate}
+                      alt={e.name + " certificate"}
+                    />
+                    <Expand />
+                  </span>
+                  {info}
+                </button>
+              ) : (
+                <div key={e.name}>{info}</div>
+              );
+            })}
+          </div>
+        )}
+      </Gallery>
+    </section>
+  );
+}
+
+export default function HomePageClient({
+  settings,
+  projects,
+  experiments,
+}: Portfolio) {
+  return (
+    <div className="portfolio" id="top">
+      <Header settings={settings} home />
+      <main id="main">
+        <Hero settings={settings} />
+        <Work projects={projects} />
+        {!!experiments.length && <Playground experiments={experiments} />}
+        <About settings={settings} />
+        {!!settings.exhibitions.length && <Recognition settings={settings} />}
+      </main>
+      <Footer settings={settings} />
+    </div>
   );
 }

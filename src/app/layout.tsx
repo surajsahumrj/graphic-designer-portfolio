@@ -1,41 +1,46 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import { Instrument_Serif } from "next/font/google";
+import "@fontsource-variable/dm-sans/wght.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
-
+const title = "Shalini Verma — Graphic Designer & Illustrator";
+const description =
+  "Packaging, publications, visual identities and illustrated campaigns by Shalini Verma, an MFA Applied Art student in Varanasi, India.";
 export const metadata: Metadata = {
-  title: "Shalini Verma — Graphic & Visual Communication Designer",
-  description: "A curated portfolio of visual identities, packaging, editorial and campaign design by Shalini Verma.",
+  title: { default: title, template: "%s | Shalini Verma" },
+  description,
   icons: { icon: "/monogram.svg" },
-  metadataBase: new URL("https://shaliniverma.netlify.app"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://shaliniverma.netlify.app",
+  ),
   openGraph: {
-    title: "Shalini Verma — Graphic & Visual Communication Designer",
-    description: "A curated portfolio of visual identities, packaging, editorial and campaign design by Shalini Verma.",
-    url: "https://shaliniverma.netlify.app",
+    title,
+    description,
     siteName: "Shalini Verma",
+    images: [
+      {
+        url: "/portfolio-preview.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Shalini Verma’s portfolio with an illustrated self-portrait and print work",
+      },
+    ],
     type: "website",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/portfolio-preview.jpg"],
   },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${instrumentSerif.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en-IN">
+      <body>{children}</body>
     </html>
   );
 }
