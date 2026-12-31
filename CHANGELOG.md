@@ -1,3 +1,11 @@
+# Shalini Verma portfolio · v1.1.0
+
+- Sanity Studio is the only source of portfolio content and stored media.
+- Migrated the remaining education, certificates, résumé, logo and social preview to the production dataset.
+- Added editing for the accent colour, navigation labels, section visibility and SEO metadata.
+- Removed all repository media and the legacy bundled-content importer.
+- Preserved the responsive layout, artwork shuffle, certificate perspective correction and zoom viewer.
+
 # Shalini Verma portfolio · v1.0.0
 
 [Explore the portfolio](https://shaliniverma.netlify.app/) · [Open Studio](https://shaliniverma.netlify.app/studio)

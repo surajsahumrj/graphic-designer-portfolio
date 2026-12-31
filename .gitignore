@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Portfolio media is managed by Sanity Studio, never committed here.
+/public/art/
+/public/certificates/
+/public/shalini-verma.pdf
+/public/portfolio-preview.jpg
+/public/monogram.svg

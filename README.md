@@ -1,24 +1,24 @@
-# Shalini Verma · Graphic design & illustration
+# Shalini Verma · Visual communication portfolio
 
-[Portfolio](https://shaliniverma.netlify.app/) · [Behance](https://www.behance.net/shaliniverma_23) · [LinkedIn](https://www.linkedin.com/in/shalini-verma-a30b013a5/) · [Résumé](public/shalini-verma.pdf)
+[Portfolio](https://shaliniverma.netlify.app/) · [Edit in Sanity Studio](https://shaliniverma.netlify.app/studio)
 
-[![Shalini Verma’s portfolio with an illustrated portrait and a stack of prints](public/portfolio-preview.jpg)](https://shaliniverma.netlify.app/)
+An editorial, responsive portfolio for visual communication, branding, packaging, illustration and campaigns. Artwork viewers support keyboard and touch navigation, full-size zoom and reduced-motion preferences.
 
-Shalini is an MFA student in Applied Art at Banaras Hindu University, Varanasi. Her work ranges from a hexagonal ritual box to a die-cut guide that unfolds into the city’s skyline.
+## Manage the entire portfolio in Studio
 
-The portfolio presents **11 project stories**, **15 studies** and **four certificates**. The gallery supports touch, keyboard navigation, full-screen viewing and zoom up to 400%. Motion follows the visitor’s reduced-motion preference.
+Sign into [Studio](https://shaliniverma.netlify.app/studio) with access to the existing [Sanity project](https://www.sanity.io/organizations/ooyyv4k27/project/0yx4dlne).
 
-## Edit the portfolio
+- **Projects:** add or edit a project, cover, gallery images, descriptions, categories, colours and order. Set its status to Published or Ongoing, and publish. Featured projects appear first on the home page.
+- **Playground:** upload artwork and edit its title, category and alternative text. Set Published and publish the document.
+- **Site settings → Profile:** edit the name, designation, introduction, about text, location and hero shuffle images.
+- **Site settings → Contact:** update the published contact details, social links and résumé PDF.
+- **Site settings → Background:** edit education, design skills, software, languages, achievements and certificates. For new upright certificates choose Flat / upright; the other options correct the two original photographs.
+- **Site settings → Appearance & SEO:** change the logo, accent colour, search/share text and social preview image.
+- **Site settings → Navigation:** customise menu labels, section descriptions and visible sections.
 
-Open [Sanity Studio](https://shaliniverma.netlify.app/studio) and sign in as a member of [the Sanity project](https://www.sanity.io/organizations/ooyyv4k27/project/0yx4dlne).
+Publish after editing. The site refreshes published content after its 60-second cache window; the first request after expiry may initiate regeneration. All images and the résumé are served from Sanity's asset CDN. Published documents are the only source of portfolio content; deleting or unpublishing an item does not resurrect a bundled copy. If the CMS is unavailable and no cached response is available, the site displays a temporary availability message.
 
-1. **Structure** — Open Projects, Playground or Site settings. The production collection is already published in Sanity. No import is needed.
-2. **Projects** — In Structure, add a Project with a unique slug, cover image, description and sections. Choose Published or Ongoing, then publish the document. Use Featured and Display order for the front page.
-3. **Playground** — Add an experiment with its artwork, category and image description. Switch on Published and publish the document.
-4. **Site settings** — Open Profile to edit the introduction and shuffle images, Contact for links, and Background for credentials. The résumé, certificates, education, email and phone use their bundled values until you supply replacements. An exhibitions list replaces the complete set.
-5. Changes refresh on the next request after the 60-second cache window. A second visit may be needed while the site regenerates.
-
-Both collection switches use Studio content. Unpublishing an entry removes it from the corresponding public gallery. If Sanity becomes unreachable, the bundled edition remains available. The optional importer is hidden by default and stops when portfolio documents or drafts exist.
+The dataset is public because it powers a public portfolio. Only publish information and assets intended for public viewing. Keep credentials out of Studio documents and the repository.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ cp .env.example .env.local
 npm run dev -- -p 3333
 ```
 
-Open [the site](http://localhost:3333) or [Studio](http://localhost:3333/studio). The existing Studio is embedded in Next.js. Its configuration is shared by the website and the Sanity CLI.
+Open [the site](http://localhost:3333) or [Studio](http://localhost:3333/studio).
 
 | Setting | Default |
 | --- | --- |
@@ -38,7 +38,7 @@ Open [the site](http://localhost:3333) or [Studio](http://localhost:3333/studio)
 | NEXT_PUBLIC_SANITY_DATASET | `production` |
 | NEXT_PUBLIC_SITE_URL | `https://shaliniverma.netlify.app` |
 
-The public site reads published documents. Studio uses the signed-in editor’s permissions. In Sanity API settings, allow credentials for the exact production and local origins used for editing. Keep private tokens out of browser settings and the repository.
+Studio authenticates editors directly. Allow credentials for exact Studio origins in Sanity API settings. No private token is needed for public published reads.
 
 ## Verify and deploy
 
@@ -49,13 +49,12 @@ npm run build
 npm start
 ```
 
-Deploy the Next.js application with the Next.js runtime on Netlify using `npm run build`. Studio and on-demand project routes need the runtime. Update the site URL and the allowed Studio origins when changing domains.
+Netlify runs the Next.js application. The current Git tree intentionally contains no artwork, certificates, logos, social preview images or résumé files. Upload all future assets through Studio, not GitHub. Previous commits remain available as history.
 
-- [Portfolio content](src/app/data.ts) and [artwork](public/art) provide the bundled edition.
-- [Sanity configuration](sanity.config.ts) registers the official colour input for the accent and surface fields. [Schemas](src/sanity/schemaTypes) define editor controls.
-- [The gallery](src/app/gallery.tsx) displays the uploaded certificates upright. The two phone photos use four-corner perspective correction while preserving the original documents.
+- [Schema definitions](src/sanity/schemaTypes)
+- [Published content query](src/sanity/client.ts)
 - [Release notes](CHANGELOG.md)
 
 ## Credits
 
-Portfolio artwork and personal documents belong to Shalini Verma. Brand names and marks belong to their respective owners. Academic campaign concepts are presented as student work. The typefaces are DM Sans and Instrument Serif, served locally through Fontsource.
+Portfolio artwork and personal documents belong to Shalini Verma. Brand names and marks belong to their respective owners. Academic campaign concepts are presented as student work. DM Sans and Instrument Serif are served locally through Fontsource.

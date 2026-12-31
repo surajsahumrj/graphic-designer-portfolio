@@ -1,13 +1,6 @@
 import { cache } from "react";
 import { projectId, dataset } from "./config";
-import {
-  defaultSiteSettings,
-  projects as bundled,
-  experiments as studies,
-  type Project,
-  type SiteSettings,
-  type Experiment,
-} from "../app/data";
+import type { Project, SiteSettings, Experiment } from "../app/data";
 
 const query = `{
   "projects": *[_type == "project" && defined(slug.current) && status in ["Published", "Ongoing"]] | order(order asc, _createdAt asc) {
@@ -19,11 +12,14 @@ const query = `{
   "experiments": *[_type == "experiment" && published == true && defined(artwork.asset)] | order(order asc, _createdAt desc) {
     title, category, alt, "image": artwork.asset->url
   },
-  "settings": *[_type == "siteSettings"] | order(_updatedAt desc)[0] {
+  "settings": *[_id == "portfolio-settings" && _type == "siteSettings"][0] {
     name, designation, location, introduction, about, email, phone, behanceUrl, linkedinUrl,
     "prints":prints[defined(asset)]{"src":asset->url,alt},
     "resumeUrl":resume.asset->url, education, skills, software, languages,
-    exhibitions[]{name,detail,date,"certificate":select(certificate.asset->originalFilename == "sv-srijan.webp" => "/certificates/srijan.webp", certificate.asset->originalFilename == "sv-biennale.webp" => "/certificates/biennale.webp", certificate.asset->url)}, replaceProjects, replaceExperiments
+    "logo":logo.asset->url, "socialImage":socialImage.asset->url,
+    "accentColor":accentColor.hex, seoTitle, seoDescription,
+    playgroundDescription, recognitionDescription, navigationLabels, hiddenSections,
+    exhibitions[]{name,detail,date,certificateLayout,"certificate":certificate.asset->url}
   }
 }`;
 
@@ -38,82 +34,66 @@ type Published = {
   experiments: Experiment[];
 };
 
-// GROQ returns null for missing fields. A title-only edit should preserve local images.
-function defined<T extends object>(value: T) {
-  return Object.fromEntries(
-    Object.entries(value).filter(([, x]) => x != null && x !== ""),
-  ) as Partial<T>;
-}
-
-export function mergeContent(cms: Published): Content {
-  const settings = { ...defaultSiteSettings, ...defined(cms.settings ?? {}) };
+// Defaults only represent absent optional fields; no authored content is bundled.
+export function normalizeContent(cms: Published): Content | null {
+  if (!cms.settings?.name || !cms.settings.designation) return null;
+  const s = cms.settings;
+  const settings: SiteSettings = {
+    ...s,
+    name: s.name!,
+    designation: s.designation!,
+    location: s.location ?? "",
+    introduction: s.introduction ?? "",
+    about: s.about ?? "",
+    email: s.email ?? "",
+    phone: s.phone ?? "",
+    behanceUrl: s.behanceUrl ?? "",
+    linkedinUrl: s.linkedinUrl ?? "",
+    resumeUrl: s.resumeUrl ?? "",
+    education: s.education ?? [],
+    skills: s.skills ?? [],
+    software: s.software ?? [],
+    languages: s.languages ?? [],
+    exhibitions: s.exhibitions ?? [],
+    prints: (s.prints ?? []).filter((p) => p.src),
+    hiddenSections: s.hiddenSections ?? [],
+  };
   const seen = new Set<string>();
   const projects: Project[] = [];
-  for (const item of cms.projects) {
-    if (!/^[a-z0-9_-]+$/i.test(item.slug) || seen.has(item.slug)) continue;
-    const previous = settings.replaceProjects
-      ? undefined
-      : bundled.find((p) => p.slug === item.slug);
-    const p = { ...previous, ...defined(item) };
-    const thumbnail =
-      p.thumbnail || p.heroImage || p.sections?.find((s) => s.image)?.image;
+  for (const p of cms.projects ?? []) {
+    if (!/^[a-z0-9_-]+$/i.test(p.slug) || seen.has(p.slug)) continue;
+    const thumbnail = p.thumbnail || p.heroImage || p.sections?.find((s) => s.image)?.image;
     if (!p.title || !thumbnail) continue;
     const category = p.category || "Design";
     projects.push({
       ...p,
-      slug: item.slug,
-      title: p.title,
-      category,
+      slug: p.slug, title: p.title, category,
       discipline: p.discipline || category,
-      thumbnail,
-      thumbnailAlt: p.thumbnailAlt || p.heroAlt || p.title,
-      overview: p.overview || "",
-      sections: p.sections || [],
+      thumbnail, thumbnailAlt: p.thumbnailAlt || p.heroAlt || p.title,
+      overview: p.overview || "", sections: p.sections || [],
     });
-    seen.add(item.slug);
+    seen.add(p.slug);
   }
-  if (!settings.replaceProjects)
-    projects.push(...bundled.filter((p) => !seen.has(p.slug)));
-  const experiments = cms.experiments
+  const experiments = (cms.experiments ?? [])
     .filter((s) => s.image && s.title)
-    .map((s) => ({
-      ...s,
-      category: s.category || "Studies",
-      alt: s.alt || s.title,
-    }));
-  if (!settings.replaceExperiments)
-    experiments.push(
-      ...studies.filter((s) => !experiments.some((x) => x.title === s.title)),
-    );
+    .map((s) => ({ ...s, category: s.category || "Studies", alt: s.alt || s.title }));
   return { settings, projects, experiments };
 }
 
-export const getPortfolioContent = cache(async (): Promise<Content> => {
+export const getPortfolioContent = cache(async (): Promise<Content | null> => {
   try {
-    const url = new URL(
-      "https://" +
-        projectId +
-        ".api.sanity.io/v2026-01-01/data/query/" +
-        dataset,
-    );
+    const url = new URL("https://" + projectId + ".api.sanity.io/v2026-01-01/data/query/" + dataset);
     url.searchParams.set("query", query);
     url.searchParams.set("perspective", "published");
     const response = await fetch(url, {
       next: { revalidate: 60 },
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw Error("HTTP " + response.status);
     const { result } = await response.json();
-    return mergeContent(result);
+    return normalizeContent(result);
   } catch (error) {
-    console.warn(
-      "Sanity unavailable, serving bundled portfolio.",
-      error instanceof Error ? error.message : "",
-    );
-    return {
-      settings: defaultSiteSettings,
-      projects: bundled,
-      experiments: studies,
-    };
+    console.warn("Portfolio content unavailable.", error instanceof Error ? error.message : "");
+    return null;
   }
 });

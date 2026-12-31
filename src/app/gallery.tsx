@@ -10,15 +10,16 @@ export type Frame = {
   title: string;
   note?: string;
   certificate?: boolean;
+  certificateLayout?: string;
   surface?: string;
 };
 
 const pageTransform: Record<string, number[]> = {
-  "/certificates/biennale.webp": [
+  biennale: [
     0.00000489778, 0.00065691408, -0.03583579567, -0.00065892676,
     -0.00000831315, 0.7561713976, 0.00000489778, -0.00001050589,
   ],
-  "/certificates/srijan.webp": [
+  srijan: [
     0.0000125745, 0.00064369486, -0.02912734224, -0.00065740118, -0.0000123043,
     0.74906294593, 0.00000474795, -0.00002808397,
   ],
@@ -26,9 +27,9 @@ const pageTransform: Record<string, number[]> = {
 
 // Four measured page corners per phone photo. Project the original pixels into an
 // upright A-series rectangle in the browser, leaving the source documents intact.
-export function Certificate({ src, alt }: { src: string; alt: string }) {
+export function Certificate({ src, alt, layout }: { src: string; alt: string; layout?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const matrix = pageTransform[src];
+  const matrix = pageTransform[layout ?? ""];
   useEffect(() => {
     const el = ref.current;
     if (!matrix || !el) return;
@@ -227,7 +228,7 @@ export function Gallery({
                 key={frame.image}
               >
                 {frame.certificate ? (
-                  <Certificate src={frame.image} alt={frame.alt} />
+                  <Certificate src={frame.image} alt={frame.alt} layout={frame.certificateLayout} />
                 ) : (
                   <Image
                     unoptimized

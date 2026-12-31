@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Gallery, Expand } from "../../gallery";
 import { Header, Footer } from "../../chrome";
-import type { Project, SiteSettings } from "../../data";
+import { themeStyle, sectionVisible, type Project, type SiteSettings } from "../../data";
 
 export default function CaseStudy({
   project: p,
@@ -37,7 +37,7 @@ export default function CaseStudy({
       : [],
   );
   return (
-    <div className="portfolio" id="top">
+    <div className="portfolio" id="top" style={themeStyle(settings)}>
       <Header settings={settings} />
       <main id="main" className="wrap case">
         <Link className="back underline" href="/#work">
@@ -112,7 +112,7 @@ export default function CaseStudy({
           )}
         </div>
       </main>
-      <Footer settings={settings} />
+      {sectionVisible(settings, "contact") && <Footer settings={settings} />}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import StudioClient from "./studio-client";
 
 export const metadata = {
-  title: "Studio | Shalini Verma",
+  title: "Studio",
   robots: { index: false, follow: false },
 };
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { ImportPortfolio } from "./src/sanity/import-portfolio";
 import { colorInput } from "@sanity/color-input";
 import { projectId, dataset } from "./src/sanity/config";
 import { defineConfig, defineSingleton } from "sanity";
@@ -41,15 +40,5 @@ export default defineConfig({
     colorInput(),
     visionTool(),
   ],
-  tools:
-    process.env.NEXT_PUBLIC_ENABLE_PORTFOLIO_IMPORT === "true"
-      ? [
-          {
-            name: "import",
-            title: "Import portfolio",
-            component: ImportPortfolio,
-          },
-        ]
-      : [],
   schema: { types: [projectSchema, siteSettingsSchema, experimentSchema] },
 });

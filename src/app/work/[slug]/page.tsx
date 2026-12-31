@@ -6,13 +6,15 @@ import CaseStudy from "./study";
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  const { projects } = await getPortfolioContent();
+  const projects = (await getPortfolioContent())?.projects ?? [];
   return projects.map(({ slug }) => ({ slug }));
 }
 
 async function find(params: PageProps<"/work/[slug]">["params"]) {
   const { slug } = await params;
-  const { projects, settings } = await getPortfolioContent();
+  const content = await getPortfolioContent();
+  if (!content) return null;
+  const { projects, settings } = content;
   const index = projects.findIndex((p) => p.slug === slug);
   if (index < 0) notFound();
   return {
@@ -25,7 +27,9 @@ async function find(params: PageProps<"/work/[slug]">["params"]) {
 export async function generateMetadata({
   params,
 }: PageProps<"/work/[slug]">): Promise<Metadata> {
-  const { project: p } = await find(params);
+  const result = await find(params);
+  if (!result) return { title: "Portfolio temporarily unavailable" };
+  const { project: p } = result;
   const title = p.title + " — " + p.discipline;
   const images = [
     { url: p.heroImage || p.thumbnail, alt: p.heroAlt || p.thumbnailAlt },
@@ -50,5 +54,7 @@ export async function generateMetadata({
 }
 
 export default async function Page({ params }: PageProps<"/work/[slug]">) {
-  return <CaseStudy {...await find(params)} />;
+  const result = await find(params);
+  if (!result) return <main className="portfolio missing"><h1>Portfolio temporarily unavailable</h1><p>Please try again shortly.</p></main>;
+  return <CaseStudy {...result} />;
 }

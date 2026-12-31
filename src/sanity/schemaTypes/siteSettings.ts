@@ -8,7 +8,8 @@ export const siteSettingsSchema = defineType({
     { name: "profile", title: "Profile", default: true },
     { name: "contact", title: "Contact", default: false },
     { name: "background", title: "Background", default: false },
-    { name: "collections", title: "Collections", default: false },
+    { name: "appearance", title: "Appearance & SEO", default: false },
+    { name: "collections", title: "Navigation", default: false },
   ],
   fields: [
     defineField({
@@ -42,8 +43,8 @@ export const siteSettingsSchema = defineType({
       title: "Shuffle artwork",
       type: "array",
       description:
-        "Choose three to five images for the home page. The first appears on top.",
-      validation: (r) => r.min(3).max(5),
+        "Choose up to five images for the home page. The first appears on top.",
+      validation: (r) => r.max(5),
       of: [
         {
           type: "image",
@@ -90,20 +91,43 @@ export const siteSettingsSchema = defineType({
       of: [{ type: "string" }],
     }),
     defineField({
-      name: "replaceProjects",
-      group: "collections",
-      title: "Show only Studio projects",
-      description:
-        "Hide all bundled projects once your own collection is ready.",
-      type: "boolean",
-      initialValue: false,
+      name: "replaceProjects", type: "boolean", hidden: true, readOnly: true,
+      deprecated: { reason: "All projects now come from Studio." },
     }),
     defineField({
-      name: "replaceExperiments",
-      group: "collections",
-      title: "Show only Studio playground images",
-      type: "boolean",
-      initialValue: false,
+      name: "replaceExperiments", type: "boolean", hidden: true, readOnly: true,
+      deprecated: { reason: "All playground studies now come from Studio." },
+    }),
+    defineField({ name: "logo", group: "appearance", type: "image", title: "Site logo and favicon" }),
+    defineField({ name: "accentColor", group: "appearance", type: "color", title: "Site accent colour", options: { disableAlpha: true } }),
+    defineField({ name: "seoTitle", group: "appearance", type: "string", title: "Search and share title" }),
+    defineField({ name: "seoDescription", group: "appearance", type: "text", rows: 3, title: "Search and share description" }),
+    defineField({ name: "socialImage", group: "appearance", type: "image", title: "Social preview image", description: "Recommended 1200 × 630 pixels." }),
+    defineField({ name: "playgroundDescription", group: "collections", type: "string", title: "Playground description" }),
+    defineField({ name: "recognitionDescription", group: "collections", type: "string", title: "Achievements description" }),
+    defineField({
+      name: "navigationLabels", group: "collections", type: "object",
+      description: "Optional labels for the desktop and mobile menus.",
+      fields: [
+        defineField({ name: "work", type: "string" }),
+        defineField({ name: "playground", type: "string" }),
+        defineField({ name: "about", type: "string" }),
+        defineField({ name: "recognition", title: "Achievements", type: "string" }),
+        defineField({ name: "contact", type: "string" }),
+      ],
+    }),
+    defineField({
+      name: "hiddenSections", group: "collections", type: "array",
+      title: "Hide sections",
+      of: [{ type: "string" }],
+      options: { list: [
+        { title: "Selected work", value: "work" },
+        { title: "Playground", value: "playground" },
+        { title: "About", value: "about" },
+        { title: "Achievements", value: "recognition" },
+        { title: "Contact", value: "contact" },
+      ] },
+      validation: (r) => r.unique(),
     }),
     defineField({
       name: "resume",
@@ -158,6 +182,11 @@ export const siteSettingsSchema = defineType({
             { name: "detail", title: "Description", type: "string" },
             { name: "date", title: "Date", type: "string" },
             { name: "certificate", title: "Certificate", type: "image" },
+            defineField({ name: "certificateLayout", title: "Certificate orientation", type: "string", initialValue: "flat", description: "Use flat for new upright scans. The other options correct the original phone photographs.", options: { list: [
+              { title: "Flat / upright", value: "flat" },
+              { title: "Original Banaras Biennale photo", value: "biennale" },
+              { title: "Original Srijan-2 photo", value: "srijan" },
+            ] } }),
           ],
         },
       ],

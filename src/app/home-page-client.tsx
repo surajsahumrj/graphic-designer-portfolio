@@ -11,7 +11,7 @@ import {
   List,
   Layers2,
 } from "lucide-react";
-import type { Project, Experiment, SiteSettings } from "./data";
+import { themeStyle, sectionVisible, type Project, type Experiment, type SiteSettings } from "./data";
 import { Header, Footer } from "./chrome";
 import { Gallery, Certificate, Expand } from "./gallery";
 
@@ -20,9 +20,7 @@ type Portfolio = {
   settings: SiteSettings;
   experiments: Experiment[];
 };
-import { initialPrints } from "./data";
-// Sanity can resize directly at its CDN. Keep the default Next loader for
-// bundled images, and keep the original full-size file in the zoom viewer.
+// Sanity resizes images on its CDN; the zoom viewer uses the original.
 function sanityLoader({ src, width, quality }: ImageLoaderProps) {
   const url = new URL(src);
   url.searchParams.set("w", String(width));
@@ -38,47 +36,47 @@ function loaderFor(src: string) {
 }
 
 function Hero({ settings: s }: { settings: SiteSettings }) {
-  const prints = s.prints?.length
-    ? s.prints.map((p) => [p.src, p.alt || "Portfolio artwork"])
-    : initialPrints.map(([key, alt]) => ["/art/" + key + ".webp", alt]);
+  const prints = (s.prints ?? []).map((p) => [p.src, p.alt || "Portfolio artwork"]);
   const [top, turn] = useState(0);
-  const visualTitle = /^Visual Communication Designer$/i.test(s.designation.trim());
-  const [first, ...rest] = s.designation.split(" & ");
+  const words = s.designation.trim().split(/\s+/);
+  const last = words.length > 1 ? words.pop() : null;
+  const first = words.join(" ");
+  const active = top % Math.max(1, prints.length);
   return (
     <section className="hero wrap" aria-label="Introduction">
       <div className="intro">
         <h1>
-          {visualTitle ? <>Visual Communication<br /><em>Designer</em></> : first}
-          {!visualTitle && rest.length > 0 && (
+          {first}
+          {last && (
             <>
               <br />
-              <em>&amp; {rest.join(" & ")}.</em>
+              <em>{last}</em>
             </>
           )}
         </h1>
         <p>{s.introduction}</p>
         <div className="intro-links">
-          <a href="#work" className="pill">
+          {sectionVisible(s, "work") && <a href="#work" className="pill">
             View work <ArrowDown size={18} />
-          </a>
-          <a
+          </a>}
+          {s.resumeUrl && <a
             className="underline"
             href={s.resumeUrl}
             target="_blank"
             rel="noreferrer"
           >
             Résumé <ArrowUpRight size={17} />
-          </a>
+          </a>}
         </div>
       </div>
-      <div className="stack-space">
+      {!!prints.length && <div className="stack-space">
         <button
           className="stack"
-          onClick={() => turn((top + 1) % prints.length)}
+          onClick={() => turn((active + 1) % prints.length)}
           aria-label="Shuffle artwork"
         >
           {prints.map(([image, label], i) => {
-            const depth = (i - top + prints.length) % prints.length;
+            const depth = (i - active + prints.length) % prints.length;
             return (
               <span className={"print depth-" + depth} key={image}>
                 <Image
@@ -92,15 +90,15 @@ function Hero({ settings: s }: { settings: SiteSettings }) {
               </span>
             );
           })}
-          <span className="shuffle">
+          {prints.length > 1 && <span className="shuffle">
             <Layers2 size={17} />
             Shuffle
-          </span>
+          </span>}
         </button>
         <span className="sr" aria-live="polite">
-          {prints[top][1]}
+          {prints[active]?.[1]}
         </span>
-      </div>
+      </div>}
     </section>
   );
 }
@@ -206,13 +204,13 @@ function Work({ projects }: { projects: Project[] }) {
   );
 }
 
-function Playground({ experiments }: { experiments: Experiment[] }) {
+function Playground({ experiments, settings }: { experiments: Experiment[]; settings: SiteSettings }) {
   const [all, expand] = useState(false);
   return (
     <section className="wrap section" id="playground">
       <div className="section-head">
         <h2>Playground</h2>
-        <p>Lettering, prints and photographic studies.</p>
+        {settings.playgroundDescription && <p>{settings.playgroundDescription}</p>}
       </div>
       <Gallery frames={experiments.map((e) => ({ ...e, note: e.category }))}>
         {(open) => (
@@ -269,14 +267,14 @@ function About({ settings: s }: { settings: SiteSettings }) {
           About <em>me</em>
         </h2>
         <p className="about-copy">{s.about}</p>
-        <a
+        {s.resumeUrl && <a
           href={s.resumeUrl}
           target="_blank"
           rel="noreferrer"
           className="outline"
         >
           Open résumé <ArrowUpRight size={18} />
-        </a>
+        </a>}
       </div>
       <div className="bio">
         <h3>Education</h3>
@@ -317,6 +315,7 @@ function Recognition({ settings: s }: { settings: SiteSettings }) {
             title: e.name,
             alt: e.name + " certificate",
             certificate: true,
+            certificateLayout: e.certificateLayout,
             note: e.date,
           },
         ]
@@ -326,7 +325,7 @@ function Recognition({ settings: s }: { settings: SiteSettings }) {
     <section id="recognition" className="wrap section">
       <div className="section-head">
         <h2>Achievements</h2>
-        <p>Exhibitions, competitions and workshops.</p>
+        {s.recognitionDescription && <p>{s.recognitionDescription}</p>}
       </div>
       <Gallery frames={frames}>
         {(open) => (
@@ -349,6 +348,7 @@ function Recognition({ settings: s }: { settings: SiteSettings }) {
                   <span className="mount">
                     <Certificate
                       src={e.certificate}
+                      layout={e.certificateLayout}
                       alt={e.name + " certificate"}
                     />
                     <Expand />
@@ -372,16 +372,16 @@ export default function HomePageClient({
   experiments,
 }: Portfolio) {
   return (
-    <div className="portfolio" id="top">
+    <div className="portfolio" id="top" style={themeStyle(settings)}>
       <Header settings={settings} home />
       <main id="main">
         <Hero settings={settings} />
-        <Work projects={projects} />
-        {!!experiments.length && <Playground experiments={experiments} />}
-        <About settings={settings} />
-        {!!settings.exhibitions.length && <Recognition settings={settings} />}
+        {sectionVisible(settings, "work") && <Work projects={projects} />}
+        {sectionVisible(settings, "playground") && <Playground experiments={experiments} settings={settings} />}
+        {sectionVisible(settings, "about") && <About settings={settings} />}
+        {sectionVisible(settings, "recognition") && <Recognition settings={settings} />}
       </main>
-      <Footer settings={settings} />
+      {sectionVisible(settings, "contact") && <Footer settings={settings} />}
     </div>
   );
 }

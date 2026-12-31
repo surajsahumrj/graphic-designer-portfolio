@@ -1,40 +1,27 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useRef, useEffect } from "react";
 import { ArrowUp, ArrowUpRight, Menu, X } from "lucide-react";
-import type { SiteSettings } from "./data";
+import { sectionVisible, type SectionId, type SiteSettings } from "./data";
 
 type Props = { settings: SiteSettings };
-export function Flower() {
-  return (
-    <svg className="flower" aria-hidden viewBox="0 0 40 40" fill="currentColor">
-      {[0, 45, 90, 135].map((n) => (
-        <ellipse
-          key={n}
-          cx="20"
-          cy="20"
-          rx="5.2"
-          ry="20"
-          transform={"rotate(" + n + " 20 20)"}
-        />
-      ))}
-      <circle cx="20" cy="20" r="4.7" fill="#e4f36f" />
-    </svg>
-  );
+function BrandMark({ settings: s }: Props) {
+  return s.logo ? <Image className="flower" src={s.logo} alt="" width={40} height={40} unoptimized /> : null;
 }
 
 function Socials({ settings: s }: Props) {
   return (
     <div className="socials">
-      <a href={s.behanceUrl} target="_blank" rel="noreferrer">
+      {s.behanceUrl && <a href={s.behanceUrl} target="_blank" rel="noreferrer">
         Behance <ArrowUpRight />
-      </a>
-      <a href={s.linkedinUrl} target="_blank" rel="noreferrer">
+      </a>}
+      {s.linkedinUrl && <a href={s.linkedinUrl} target="_blank" rel="noreferrer">
         LinkedIn <ArrowUpRight />
-      </a>
-      <a href={s.resumeUrl} target="_blank" rel="noreferrer">
+      </a>}
+      {s.resumeUrl && <a href={s.resumeUrl} target="_blank" rel="noreferrer">
         Résumé <ArrowUpRight />
-      </a>
+      </a>}
     </div>
   );
 }
@@ -45,13 +32,14 @@ export function Header({
 }: Props & { home?: boolean }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const path = home ? "" : "/";
-  const items = [
+  const defaults: [SectionId, string][] = [
     ["work", "Work"],
     ["playground", "Playground"],
     ["about", "About"],
     ["recognition", "Achievements"],
     ["contact", "Get in touch"],
   ];
+  const items = defaults.filter(([id]) => sectionVisible(s, id)).map(([id, title]) => [id, s.navigationLabels?.[id] || title]);
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 821px)");
     const close = () => drawer.current?.close();
@@ -73,7 +61,7 @@ export function Header({
           href={home ? "#top" : "/"}
           aria-label={s.name + " home"}
         >
-          <Flower />
+          <BrandMark settings={s} />
           {s.name}
         </Link>
         <nav className="desktop" aria-label="Main">
@@ -106,7 +94,7 @@ export function Header({
         <div className="wrap menu-sheet">
           <div className="mast-inner">
             <span className="brand">
-              <Flower />
+              <BrandMark settings={s} />
               {s.name}
             </span>
             <button
@@ -143,13 +131,13 @@ export function Footer({ settings: s }: Props) {
           <h2>
             Get in <em>touch.</em>
           </h2>
-          <a className="address underline" href={"mailto:" + s.email}>
+          {s.email && <a className="address underline" href={"mailto:" + s.email}>
             {s.email}
             <ArrowUpRight />
-          </a>
-          <a className="phone" href={"tel:" + s.phone.replace(/[^0-9+]/g, "")}>
+          </a>}
+          {s.phone && <a className="phone" href={"tel:" + s.phone.replace(/[^0-9+]/g, "")}>
             {s.phone}
-          </a>
+          </a>}
         </div>
         <Socials settings={s} />
       </div>
