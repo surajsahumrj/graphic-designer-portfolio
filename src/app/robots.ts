@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shaliniverma.netlify.app";
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://shaliniverma.netlify.app";
   return {
-    rules: { userAgent: "*", allow: "/", disallow: "/studio/" },
+    rules: { userAgent: "*", allow: "/", disallow: "/studio" },
     sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

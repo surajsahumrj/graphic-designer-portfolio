@@ -1,4 +1,5 @@
 export type ProjectSection = {
+  _key?: string;
   heading?: string;
   body?: string;
   image?: string;
@@ -16,6 +17,8 @@ export type Project = {
   status?: string;
   featured?: boolean;
   thumbnail: string;
+  framed?: boolean;
+  cover?: string;
   thumbnailAlt: string;
   heroImage?: string;
   heroAlt?: string;
@@ -25,6 +28,7 @@ export type Project = {
 };
 
 export type ExhibitionItem = {
+  _key: string;
   name: string;
   detail?: string;
   date?: string;
@@ -37,7 +41,7 @@ export type SiteSettings = {
   designation: string;
   location: string;
   introduction: string;
-  prints?: { src: string; alt: string }[];
+  prints?: { _key: string; src: string; alt: string }[];
   about: string;
   email: string;
   phone: string;
@@ -45,6 +49,7 @@ export type SiteSettings = {
   linkedinUrl: string;
   resumeUrl: string;
   education: {
+    _key: string;
     degree: string;
     period: string;
     detail?: string;
@@ -66,13 +71,16 @@ export type SiteSettings = {
 };
 
 export type Experiment = {
+  _id: string;
+  preview?: string;
   title: string;
   category: string;
   image: string;
   alt: string;
 };
 
-export type SectionId = "work" | "playground" | "about" | "recognition" | "contact";
+export type SectionId =
+  "work" | "playground" | "about" | "recognition" | "contact";
 
 export function sectionVisible(settings: SiteSettings, id: SectionId) {
   return !settings.hiddenSections?.includes(id);
@@ -80,6 +88,6 @@ export function sectionVisible(settings: SiteSettings, id: SectionId) {
 
 export function themeStyle(settings: SiteSettings) {
   return settings.accentColor && /^#[0-9a-f]{6}$/i.test(settings.accentColor)
-    ? { "--pink": settings.accentColor } as import("react").CSSProperties
+    ? ({ "--pink": settings.accentColor } as import("react").CSSProperties)
     : undefined;
 }

@@ -1,18 +1,11 @@
-# Shalini Verma portfolio · v1.1.0
+# Shalini Verma · Portfolio v1.2.0
 
-- Sanity Studio is the only source of portfolio content and stored media.
-- Migrated the remaining education, certificates, résumé, logo and social preview to the production dataset.
-- Added editing for the accent colour, navigation labels, section visibility and SEO metadata.
-- Removed all repository media and the legacy bundled-content importer.
-- Preserved the responsive layout, artwork shuffle, certificate perspective correction and zoom viewer.
+[Visit the portfolio](https://shaliniverma.netlify.app/)
 
-# Shalini Verma portfolio · v1.0.0
+- A new opening spread pairs the illustrated print stack with a quieter typographic layout.
+- Browse work by discipline, switch between grid and list, or swipe through prints on mobile.
+- Choose a full poster or a cropped detail for each cover in Sanity Studio. Responsive previews keep the original artwork available for zoom.
+- Updated the biography and sharing image. Artwork, documents and contact details remain editable in Studio.
+- Added browser security headers and automated checks for common credential patterns, repository media and missing homepage content.
 
-[Explore the portfolio](https://shaliniverma.netlify.app/) · [Open Studio](https://shaliniverma.netlify.app/studio)
-
-- Browse six featured projects or open the complete collection of 11 case studies. Filter by discipline and switch between grid and list views.
-- Shuffle a stack of Shalini’s prints and explore 15 studies in lettering, illustration, photography, poster design and cyanotype.
-- Inspect artwork and four certificates with swipe, arrow keys and 100–400% zoom.
-- Find education, the résumé, contact information, Behance and LinkedIn from the responsive navigation.
-- Manage content through the embedded Sanity Studio. Both project colour fields use the registered colour picker. The optional authenticated import prepares an empty portfolio for editing.
-- Serve fonts and the initial artwork locally. Generate per-project metadata, a sitemap and responsive images.
+[Earlier releases](https://github.com/surajsahumrj/graphic-designer-portfolio/releases)

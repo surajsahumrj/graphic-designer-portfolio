@@ -1,27 +1,42 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useRef, useEffect } from "react";
-import { ArrowUp, ArrowUpRight, Menu, X } from "lucide-react";
+import { useRef, useState, useEffect } from "react";
+import { ArrowUp, ArrowUpRight, Check, Copy, Menu, X } from "lucide-react";
 import { sectionVisible, type SectionId, type SiteSettings } from "./data";
 
 type Props = { settings: SiteSettings };
 function BrandMark({ settings: s }: Props) {
-  return s.logo ? <Image className="flower" src={s.logo} alt="" width={40} height={40} unoptimized /> : null;
+  return s.logo ? (
+    <Image
+      className="flower"
+      src={s.logo}
+      alt=""
+      width={40}
+      height={40}
+      unoptimized
+    />
+  ) : null;
 }
 
 function Socials({ settings: s }: Props) {
   return (
     <div className="socials">
-      {s.behanceUrl && <a href={s.behanceUrl} target="_blank" rel="noreferrer">
-        Behance <ArrowUpRight />
-      </a>}
-      {s.linkedinUrl && <a href={s.linkedinUrl} target="_blank" rel="noreferrer">
-        LinkedIn <ArrowUpRight />
-      </a>}
-      {s.resumeUrl && <a href={s.resumeUrl} target="_blank" rel="noreferrer">
-        Résumé <ArrowUpRight />
-      </a>}
+      {s.behanceUrl && (
+        <a href={s.behanceUrl} target="_blank" rel="noreferrer">
+          Behance <ArrowUpRight />
+        </a>
+      )}
+      {s.linkedinUrl && (
+        <a href={s.linkedinUrl} target="_blank" rel="noreferrer">
+          LinkedIn <ArrowUpRight />
+        </a>
+      )}
+      {s.resumeUrl && (
+        <a href={s.resumeUrl} target="_blank" rel="noreferrer">
+          Résumé <ArrowUpRight />
+        </a>
+      )}
     </div>
   );
 }
@@ -30,6 +45,29 @@ export function Header({
   settings: s,
   home = false,
 }: Props & { home?: boolean }) {
+  const [current, setCurrent] = useState("");
+  useEffect(() => {
+    if (!home) return;
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>("main > section[id], footer[id]"),
+    );
+    const update = () => {
+      const atEnd =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 3;
+      const active = sections.filter(
+        (el) => el.getBoundingClientRect().top <= window.innerHeight * 0.36,
+      );
+      setCurrent((atEnd ? sections.at(-1) : active.at(-1))?.id ?? "");
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [home]);
   const drawer = useRef<HTMLDialogElement>(null);
   const path = home ? "" : "/";
   const defaults: [SectionId, string][] = [
@@ -39,7 +77,9 @@ export function Header({
     ["recognition", "Achievements"],
     ["contact", "Get in touch"],
   ];
-  const items = defaults.filter(([id]) => sectionVisible(s, id)).map(([id, title]) => [id, s.navigationLabels?.[id] || title]);
+  const items = defaults
+    .filter(([id]) => sectionVisible(s, id))
+    .map(([id, title]) => [id, s.navigationLabels?.[id] || title]);
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 821px)");
     const close = () => drawer.current?.close();
@@ -68,6 +108,7 @@ export function Header({
           {items.map(([id, title]) => (
             <Link
               key={id}
+              aria-current={current === id ? "location" : undefined}
               className={id === "contact" ? "pill" : "underline"}
               href={path + "#" + id}
             >
@@ -109,6 +150,7 @@ export function Header({
               <Link
                 href={path + "#" + id}
                 key={id}
+                aria-current={current === id ? "location" : undefined}
                 onClick={() => drawer.current?.close()}
               >
                 {title}
@@ -123,6 +165,39 @@ export function Header({
   );
 }
 
+function CopyEmail({ email }: { email: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  useEffect(() => {
+    if (state === "idle") return;
+    const timer = setTimeout(() => setState("idle"), 2600);
+    return () => clearTimeout(timer);
+  }, [state]);
+  return (
+    <button
+      className="copy-email"
+      aria-label="Copy email address"
+      title="Copy email address"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(email);
+          setState("copied");
+        } catch {
+          setState("failed");
+        }
+      }}
+    >
+      {state === "copied" ? <Check size={18} /> : <Copy size={18} />}
+      <span aria-live="polite">
+        {state === "copied"
+          ? "Copied"
+          : state === "failed"
+            ? "Select and copy the address"
+            : ""}
+      </span>
+    </button>
+  );
+}
+
 export function Footer({ settings: s }: Props) {
   return (
     <footer className="wrap" id="contact">
@@ -131,13 +206,23 @@ export function Footer({ settings: s }: Props) {
           <h2>
             Get in <em>touch.</em>
           </h2>
-          {s.email && <a className="address underline" href={"mailto:" + s.email}>
-            {s.email}
-            <ArrowUpRight />
-          </a>}
-          {s.phone && <a className="phone" href={"tel:" + s.phone.replace(/[^0-9+]/g, "")}>
-            {s.phone}
-          </a>}
+          {s.email && (
+            <div className="email-row">
+              <a className="address underline" href={"mailto:" + s.email}>
+                {s.email}
+                <ArrowUpRight />
+              </a>
+              <CopyEmail email={s.email} />
+            </div>
+          )}
+          {s.phone && (
+            <a
+              className="phone"
+              href={"tel:" + s.phone.replace(/[^0-9+]/g, "")}
+            >
+              {s.phone}
+            </a>
+          )}
         </div>
         <Socials settings={s} />
       </div>

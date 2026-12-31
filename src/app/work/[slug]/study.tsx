@@ -1,10 +1,16 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { sanityLoader } from "../../image-loader";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Gallery, Expand } from "../../gallery";
 import { Header, Footer } from "../../chrome";
-import { themeStyle, sectionVisible, type Project, type SiteSettings } from "../../data";
+import {
+  themeStyle,
+  sectionVisible,
+  type Project,
+  type SiteSettings,
+} from "../../data";
 
 export default function CaseStudy({
   project: p,
@@ -17,6 +23,7 @@ export default function CaseStudy({
 }) {
   const sections = [
     {
+      _key: "main",
       image: p.heroImage || p.thumbnail,
       alt: p.heroAlt || p.thumbnailAlt,
       heading: p.title,
@@ -36,13 +43,14 @@ export default function CaseStudy({
         ]
       : [],
   );
+  const showWork = sectionVisible(settings, "work");
   return (
     <div className="portfolio" id="top" style={themeStyle(settings)}>
       <Header settings={settings} />
       <main id="main" className="wrap case">
-        <Link className="back underline" href="/#work">
+        <Link className="back underline" href={showWork ? "/#work" : "/"}>
           <ArrowLeft size={18} />
-          All work
+          {showWork ? "All work" : "Home"}
         </Link>
         <div className="case-intro">
           <div>
@@ -66,7 +74,7 @@ export default function CaseStudy({
           {(open) => (
             <div className="plates">
               {sections.map((s, i) => (
-                <section className="plate" key={i}>
+                <section className="plate" key={s._key ?? i}>
                   {i > 0 && (s.heading || s.body) && (
                     <div>
                       {s.heading && <h2>{s.heading}</h2>}
@@ -82,7 +90,8 @@ export default function CaseStudy({
                       }
                     >
                       <Image
-                        unoptimized
+                        loader={sanityLoader}
+                        sizes="(max-width:700px) 91vw, (max-width:1500px) 82vw, 1300px"
                         preload={!i}
                         width={1440}
                         height={960}
@@ -98,16 +107,26 @@ export default function CaseStudy({
           )}
         </Gallery>
         <div className="next-case">
-          <Link className="underline" href="/#work">
+          <Link className="underline" href={showWork ? "/#work" : "/"}>
             <ArrowLeft size={18} />
-            All work
+            {showWork ? "All work" : "Home"}
           </Link>
           {next && (
-            <Link href={"/work/" + next.slug}>
-              <span>Next project</span>
-              <strong>
-                {next.title} <ArrowRight />
-              </strong>
+            <Link className="next-preview" href={"/work/" + next.slug}>
+              <Image
+                src={next.cover || next.thumbnail}
+                width={132}
+                height={98}
+                loader={sanityLoader}
+                sizes="132px"
+                alt=""
+              />
+              <div>
+                <span>Next project</span>
+                <strong>
+                  {next.title} <ArrowRight />
+                </strong>
+              </div>
             </Link>
           )}
         </div>

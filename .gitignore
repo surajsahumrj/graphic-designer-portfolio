@@ -47,3 +47,20 @@ next-env.d.ts
 /public/shalini-verma.pdf
 /public/portfolio-preview.jpg
 /public/monogram.svg
+
+# Private development files, provider state and exports
+.netlify/
+.sanity/
+.npmrc
+.netrc
+*.key
+*.p12
+*.pfx
+*.jks
+*.ndjson
+*.tar.gz
+*.env
+.envrc
+*.local.json
+credentials*.json
+service-account*.json

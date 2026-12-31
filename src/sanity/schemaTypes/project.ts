@@ -23,7 +23,15 @@ export const projectSchema = defineType({
       title: "Slug",
       type: "slug",
       options: { source: "title", maxLength: 96 },
-      validation: (rule) => rule.required(),
+      validation: (rule) =>
+        rule
+          .required()
+          .custom(
+            (value) =>
+              !value?.current ||
+              /^[a-z0-9_-]+$/i.test(value.current) ||
+              "Use letters, numbers, hyphens or underscores.",
+          ),
     }),
     defineField({
       name: "category",
@@ -56,6 +64,8 @@ export const projectSchema = defineType({
       type: "color",
     }),
     defineField({
+      description:
+        "This controls visibility in the portfolio. To keep a project private, leave the document unpublished.",
       name: "status",
       group: "basics",
       title: "Status",
@@ -83,6 +93,21 @@ export const projectSchema = defineType({
       title: "Thumbnail",
       type: "image",
       options: { hotspot: true },
+    }),
+    defineField({
+      name: "thumbnailFit",
+      group: "artwork",
+      type: "string",
+      title: "Cover layout",
+      description:
+        "Auto frames wide panoramas and vertical artwork. Use the image hotspot to direct a cropped preview.",
+      options: {
+        list: [
+          { title: "Auto", value: "auto" },
+          { title: "Show full design", value: "frame" },
+          { title: "Fill cover", value: "fill" },
+        ],
+      },
     }),
     defineField({
       name: "thumbnailAlt",
