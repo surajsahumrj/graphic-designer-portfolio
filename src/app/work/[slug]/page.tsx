@@ -30,7 +30,7 @@ export async function generateMetadata({
   const result = await find(params);
   if (!result) return { title: "Portfolio temporarily unavailable" };
   const { project: p } = result;
-  const title = p.title + " — " + p.discipline;
+  const title = p.discipline + " — " + p.title;
   const images = [
     { url: p.heroImage || p.thumbnail, alt: p.heroAlt || p.thumbnailAlt },
   ];

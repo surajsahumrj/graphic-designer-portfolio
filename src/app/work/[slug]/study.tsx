@@ -26,7 +26,7 @@ export default function CaseStudy({
       _key: "main",
       image: p.heroImage || p.thumbnail,
       alt: p.heroAlt || p.thumbnailAlt,
-      heading: p.title,
+      heading: p.discipline,
       body: "",
     },
     ...p.sections,
@@ -54,10 +54,10 @@ export default function CaseStudy({
         </Link>
         <div className="case-intro">
           <div>
-            <h1>{p.title}</h1>
+            <h1>{p.discipline}</h1>
             <p style={{ borderColor: p.accent }}>
               {[
-                p.discipline,
+                p.title,
                 p.year,
                 p.status === "Ongoing" ? "In progress" : null,
               ]
@@ -114,6 +114,7 @@ export default function CaseStudy({
           {next && (
             <Link className="next-preview" href={"/work/" + next.slug}>
               <Image
+                className={next.framed ? "framed" : undefined}
                 src={next.cover || next.thumbnail}
                 width={132}
                 height={98}
@@ -122,9 +123,9 @@ export default function CaseStudy({
                 alt=""
               />
               <div>
-                <span>Next project</span>
+                <span>Next project · {next.title}</span>
                 <strong>
-                  {next.title} <ArrowRight />
+                  {next.discipline} <ArrowRight />
                 </strong>
               </div>
             </Link>

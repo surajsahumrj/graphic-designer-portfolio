@@ -212,8 +212,16 @@ function Work({ projects }: { projects: Project[] }) {
             className="work-link"
           >
             <div
-              className={"cover" + (p.framed ? " framed" : "")}
-              style={{ backgroundColor: p.surface }}
+              className={
+                p.illustration
+                  ? "cover illustration"
+                  : p.framed
+                    ? "cover framed"
+                    : "cover"
+              }
+              style={{
+                backgroundColor: p.illustration ? undefined : p.surface,
+              }}
             >
               <Image
                 loader={sanityLoader}
@@ -229,8 +237,8 @@ function Work({ projects }: { projects: Project[] }) {
             </div>
             <div className="card-line">
               <div>
-                <h3>{p.title}</h3>
-                <p>{p.discipline}</p>
+                <h3>{p.discipline}</h3>
+                <p>{p.title}</p>
               </div>
               <ArrowUpRight aria-hidden />
             </div>

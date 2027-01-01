@@ -18,6 +18,7 @@ export type Project = {
   featured?: boolean;
   thumbnail: string;
   framed?: boolean;
+  illustration?: boolean;
   cover?: string;
   thumbnailAlt: string;
   heroImage?: string;

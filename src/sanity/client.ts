@@ -39,7 +39,7 @@ const builder = createImageUrlBuilder({ projectId, dataset });
 type Art = {
   art?: SanityImageSource;
   ratio?: number;
-  thumbnailFit?: "auto" | "frame" | "fill";
+  thumbnailFit?: "auto" | "frame" | "fill" | "illustration";
 };
 function preview(
   art: SanityImageSource | undefined,
@@ -110,10 +110,11 @@ export function normalizeContent(cms: Published): Content | null {
     const category = p.category || "Design";
     const framed =
       thumbnailFit && thumbnailFit !== "auto"
-        ? thumbnailFit === "frame"
+        ? thumbnailFit === "frame" || thumbnailFit === "illustration"
         : !!ratio && (ratio < 0.8 || ratio > 2.1);
     projects.push({
       framed,
+      illustration: thumbnailFit === "illustration",
       cover: preview(art, 1350, framed ? undefined : 1000),
       ...p,
       slug: p.slug,

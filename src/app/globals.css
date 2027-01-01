@@ -582,7 +582,7 @@ footer {
   background: var(--ink);
   color: white;
 }
-.switcher button:hover {
+.switcher button[aria-pressed="false"]:hover {
   color: var(--pink);
 }
 .filters {
@@ -640,6 +640,16 @@ footer {
 }
 .cover.framed {
   background: #efede7;
+}
+.cover.illustration {
+  isolation: isolate;
+  background: #fff0f5;
+  background: color-mix(in srgb, var(--pink) 8%, white);
+}
+.cover.illustration img {
+  object-fit: contain;
+  padding: 5%;
+  mix-blend-mode: darken;
 }
 .work-link:hover .cover img,
 .study:hover img {
@@ -972,8 +982,12 @@ footer h2 {
   align-items: start;
 }
 .case h1 {
-  font-size: clamp(64px, 6.9vw, 112px);
+  font-size: clamp(50px, 5.5vw, 92px);
+  text-wrap: balance;
   overflow-wrap: anywhere;
+}
+.card-line h3 {
+  text-wrap: balance;
 }
 .case-intro > div:first-child p {
   margin-top: 20px;
@@ -1154,7 +1168,13 @@ footer h2 {
   object-fit: cover;
   border-radius: 5px;
 }
+.next-preview img.framed {
+  object-fit: contain;
+  padding: 5px;
+  background: var(--cream);
+}
 .next-preview strong {
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .next-preview:hover {
@@ -1490,7 +1510,7 @@ footer h2 {
     padding-top: 24px;
   }
   .case h1 {
-    font-size: clamp(54px, 14vw, 80px);
+    font-size: clamp(42px, 12vw, 74px);
   }
   .case-intro > div:first-child p {
     margin-top: 12px;
@@ -1508,7 +1528,7 @@ footer h2 {
   }
   .next-case strong {
     justify-content: flex-end;
-    font-size: 38px;
+    font-size: clamp(25px, 7vw, 38px);
   }
   .viewer-info strong {
     font-size: 16px;

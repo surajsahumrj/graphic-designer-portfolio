@@ -13,7 +13,9 @@ export const projectSchema = defineType({
     defineField({
       name: "title",
       group: "basics",
-      title: "Title",
+      title: "Project name",
+      description:
+        "The smaller caption below the design discipline, for example Pop Pop.",
       type: "string",
       validation: (rule) => rule.required(),
     }),
@@ -42,7 +44,9 @@ export const projectSchema = defineType({
     defineField({
       name: "discipline",
       group: "basics",
-      title: "Discipline",
+      title: "Design discipline (main heading)",
+      description:
+        "What you designed, for example Packaging design. Shown first on the homepage and project page. Leave blank to use the category.",
       type: "string",
     }),
     defineField({
@@ -105,6 +109,10 @@ export const projectSchema = defineType({
         list: [
           { title: "Auto", value: "auto" },
           { title: "Show full design", value: "frame" },
+          {
+            title: "Illustration on a light tint (white artwork background)",
+            value: "illustration",
+          },
           { title: "Fill cover", value: "fill" },
         ],
       },
