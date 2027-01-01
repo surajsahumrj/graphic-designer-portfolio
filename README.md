@@ -1,17 +1,20 @@
-# Shalini Verma
-**Visual communication designer · Varanasi, India**
+# Shalini Verma · Design portfolio
 
-[View my portfolio](https://shaliniverma.netlify.app/) · [Behance](https://www.behance.net/shaliniverma_23) · [LinkedIn](https://www.linkedin.com/in/shalini-verma-a30b013a5/)
+[View portfolio](https://shaliniverma.netlify.app/) · [Selected work](https://shaliniverma.netlify.app/#work) · [Playground](https://shaliniverma.netlify.app/#playground) · [Release history](https://github.com/surajsahumrj/graphic-designer-portfolio/releases)
 
-I design identities, packaging and illustrated publications. I’m studying Applied Art at Banaras Hindu University, where my MFA focuses on Integrated Marketing Communication Design.
+Shalini Verma is a visual communication designer in Varanasi studying Applied Art at Banaras Hindu University. Her portfolio brings together packaging, identity, illustration, campaigns and publication design.
 
-## Selected work
+Visitors can browse by discipline, switch between grid and list views, then inspect individual pieces with swipe, keyboard navigation and zoom. [Behance](https://www.behance.net/shaliniverma_23) · [LinkedIn](https://www.linkedin.com/in/shalini-verma-a30b013a5/)
 
-- [Tattvik](https://shaliniverma.netlify.app/work/tattvik) · Identity and packaging built around the lotus.
-- [Baati Chokha](https://shaliniverma.netlify.app/work/baati-chokha) · An illustrated menu shaped like an archway for a Banarasi meal.
-- [Temples of Varanasi](https://shaliniverma.netlify.app/work/temples-of-varanasi) · A fold-out guide that opens into a city skyline.
+## What changed
 
-[Explore the full collection](https://shaliniverma.netlify.app/#work) · [See my experiments in lettering, print and photography](https://shaliniverma.netlify.app/#playground)
+The current homepage leads with design disciplines and supports full mascot illustrations in Selected Work. These updates follow [v1.2.0](https://github.com/surajsahumrj/graphic-designer-portfolio/releases/tag/v1.2.0), which added cover layout controls, responsive previews and build checks.
+
+| Release | Main change |
+| --- | --- |
+| [v1.2.0](https://github.com/surajsahumrj/graphic-designer-portfolio/releases/tag/v1.2.0) | Choose a full design or a cropped cover, with the original available for zoom. |
+| [v1.1.0](https://github.com/surajsahumrj/graphic-designer-portfolio/releases/tag/v1.1.0) | Moved portfolio content and media into Sanity Studio. |
+| [v1.0.0](https://github.com/surajsahumrj/graphic-designer-portfolio/releases/tag/v1.0.0) | Introduced case studies, filters, artwork browsing and the embedded editor. |
 
 <details>
 <summary>Editing the portfolio</summary>
@@ -29,15 +32,16 @@ The site refreshes published content on demand after a one-minute cache interval
 <details>
 <summary>Local development and checks</summary>
 
-Use the Node.js version in `.nvmrc`. Studio handles editor sign-in. Public portfolio reads need no token.
+Use Node.js 22.22.0 as pinned in [.nvmrc](.nvmrc). The Next.js site reads published content from Sanity. Public reads need no token. Studio handles editor sign-in.
 
 ```sh
 npm ci
 cp .env.example .env.local
-npm run dev -- -p 3333
 ```
 
-Open [the local portfolio](http://localhost:3333) or [local Studio](http://localhost:3333/studio).
+Check `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET` and `NEXT_PUBLIC_SITE_URL` in `.env.local` before starting the dev server. [Configuration defaults](src/sanity/config.ts) point to the live dataset, so use a separate dataset for test edits.
+
+Run `npm run dev -- -p 3333`. Open [the local portfolio](http://localhost:3333) or [local Studio](http://localhost:3333/studio).
 
 ```sh
 npm run lint
